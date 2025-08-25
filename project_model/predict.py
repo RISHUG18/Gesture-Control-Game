@@ -3,48 +3,63 @@ import mediapipe as mp
 import numpy as np
 from tensorflow.keras.models import load_model
 
+# Load model and label maps
 model = load_model("gesture_model.h5")
 label_map = np.load("label_map.npy", allow_pickle=True).item()
 inv_label_map = {v: k for k, v in label_map.items()}
 
 mp_hands = mp.solutions.hands
 
+# ---------- Optimized Feature Extraction ----------
 def extract_features(results):
-    data = []
+    data = np.zeros(126, dtype=np.float32)  # preallocate
     if results.multi_hand_landmarks:
-        hands_data = {}
         for lm, handedness in zip(results.multi_hand_landmarks, results.multi_handedness):
-            coords = []
-            for p in lm.landmark:
-                coords.extend([p.x, p.y, p.z])
-            hands_data[handedness.classification[0].label] = coords
-        data.extend(hands_data.get("Left", [0]*63))
-        data.extend(hands_data.get("Right", [0]*63))
-    else:
-        data = [0]*126
-    return np.array(data)
+            coords = np.array([[p.x, p.y, p.z] for p in lm.landmark], dtype=np.float32).flatten()
+            if handedness.classification[0].label == "Left":
+                data[:63] = coords
+            else:
+                data[63:] = coords
+    return data
 
+# ---------- Real-time Prediction ----------
 def predict_real_time():
     cap = cv2.VideoCapture(0)
-    with mp_hands.Hands(max_num_hands=2, min_detection_confidence=0.7, min_tracking_confidence=0.7) as hands:
+    cap.set(cv2.CAP_PROP_FRAME_WIDTH, 640)   # Lower resolution for speed
+    cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
+
+    frame_count = 0
+    last_label = ""  # to reuse label when skipping frames
+
+    with mp_hands.Hands(max_num_hands=2,
+                        min_detection_confidence=0.6,
+                        min_tracking_confidence=0.6) as hands:
         while cap.isOpened():
             ret, frame = cap.read()
             if not ret:
                 break
 
-            frame = cv2.flip(frame, 1)
+            frame = cv2.flip(frame, 1)  # mirror view
             rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-            result = hands.process(rgb)
 
-            features = extract_features(result).reshape(1, -1)
-            pred = model.predict(features, verbose=0)
-            label = inv_label_map[np.argmax(pred)]
+            # Downscale before processing for faster Mediapipe
+            small_rgb = cv2.resize(rgb, (320, 240))
+            result = hands.process(small_rgb)
 
-            cv2.putText(frame, label, (50,50),
-                        cv2.FONT_HERSHEY_SIMPLEX, 1, (0,255,0), 2)
+            frame_count += 1
+            if frame_count % 2 == 0:  # only predict every 2nd frame
+                features = extract_features(result).reshape(1, -1)
+                pred = model.predict_on_batch(features)
+                idx = int(np.argmax(pred))
+                last_label = inv_label_map[idx]
+
+            # Draw last predicted label
+            cv2.putText(frame, last_label, (50, 50),
+                        cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 0), 2)
+
             cv2.imshow("Gesture Prediction", frame)
 
-            if cv2.waitKey(1) & 0xFF == 27:
+            if cv2.waitKey(1) == 27:  # ESC key
                 break
 
     cap.release()

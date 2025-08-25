@@ -5,7 +5,7 @@ import numpy as np
 
 mp_hands = mp.solutions.hands
 
-GESTURE_LABEL = "Acc+Right"   # 👈 change this per gesture while recording
+GESTURE_LABEL = "Stop+Left"   # 👈 change this per gesture while recording
 OUTPUT_FILE = "gestures.csv"
 
 def extract_features(results):
