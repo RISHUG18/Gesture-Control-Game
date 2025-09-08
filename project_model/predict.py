@@ -1,141 +1,52 @@
-# import cv2
-# import mediapipe as mp
-# import numpy as np
-# from tensorflow.keras.models import load_model
-
-# # Load model and label maps
-# model = load_model("gesture_model.h5")
-# label_map = np.load("label_map.npy", allow_pickle=True).item()
-# inv_label_map = {v: k for k, v in label_map.items()}
-
-# mp_hands = mp.solutions.hands
-
-# # ---------- Optimized Feature Extraction ----------
-# def extract_features(results):
-#     data = np.zeros(126, dtype=np.float32)  # preallocate
-#     if results.multi_hand_landmarks:
-#         for lm, handedness in zip(results.multi_hand_landmarks, results.multi_handedness):
-#             coords = np.array([[p.x, p.y, p.z] for p in lm.landmark], dtype=np.float32).flatten()
-#             if handedness.classification[0].label == "Left":
-#                 data[:63] = coords
-#             else:
-#                 data[63:] = coords
-#     return data
-
-# # ---------- Real-time Prediction ----------
-# def predict_real_time():
-#     cap = cv2.VideoCapture(0)
-#     cap.set(cv2.CAP_PROP_FRAME_WIDTH, 640)   # Lower resolution for speed
-#     cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
-
-#     frame_count = 0
-#     last_label = ""  # to reuse label when skipping frames
-
-#     with mp_hands.Hands(max_num_hands=2,
-#                         min_detection_confidence=0.6,
-#                         min_tracking_confidence=0.6) as hands:
-#         while cap.isOpened():
-#             ret, frame = cap.read()
-#             if not ret:
-#                 break
-
-#             frame = cv2.flip(frame, 1)  # mirror view
-#             rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-
-#             # Downscale before processing for faster Mediapipe
-#             small_rgb = cv2.resize(rgb, (320, 240))
-#             result = hands.process(small_rgb)
-
-#             frame_count += 1
-#             if frame_count % 2 == 0:  # only predict every 2nd frame
-#                 features = extract_features(result).reshape(1, -1)
-#                 pred = model.predict_on_batch(features)
-#                 idx = int(np.argmax(pred))
-#                 last_label = inv_label_map[idx]
-
-#             # Draw last predicted label
-#             cv2.putText(frame, last_label, (50, 50),
-#                         cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 0), 2)
-
-#             cv2.imshow("Gesture Prediction", frame)
-
-#             if cv2.waitKey(1) == 27:  # ESC key
-#                 break
-
-#     cap.release()
-#     cv2.destroyAllWindows()
-
-# if __name__ == "__main__":
-#     predict_real_time()
-
-
 import cv2
-import mediapipe as mp
-import numpy as np
-import tensorflow as tf
+import os
 
-# Load TFLite model and allocate tensors
-interpreter = tf.lite.Interpreter(model_path="your_model.tflite")
-interpreter.allocate_tensors()
-input_details = interpreter.get_input_details()
-output_details = interpreter.get_output_details()
+def capture_gesture_images():
+    gesture_name = input("Enter gesture name: ").strip()
 
-label_map = np.load("label_map.npy", allow_pickle=True).item()
-inv_label_map = {v: k for k, v in label_map.items()}
+    save_dir = os.path.join("gestures", gesture_name)
+    os.makedirs(save_dir, exist_ok=True)
 
-mp_hands = mp.solutions.hands
-
-def extract_features(results):
-    data = np.zeros(126, dtype=np.float32)
-    if results.multi_hand_landmarks:
-        for lm, handedness in zip(results.multi_hand_landmarks, results.multi_handedness):
-            coords = np.array([[p.x, p.y, p.z] for p in lm.landmark], dtype=np.float32).flatten()
-            if handedness.classification[0].label == "Left":
-                data[:63] = coords
-            else:
-                data[63:] = coords
-    return data
-
-def predict_real_time():
     cap = cv2.VideoCapture(0)
-    cap.set(cv2.CAP_PROP_FRAME_WIDTH, 640)
-    cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
 
-    frame_count = 0
-    last_label = ""
+    if not cap.isOpened():
+        print("Error: Could not open webcam.")
+        return
 
-    with mp_hands.Hands(max_num_hands=2,
-                        min_detection_confidence=0.6,
-                        min_tracking_confidence=0.6) as hands:
-        while cap.isOpened():
-            ret, frame = cap.read()
-            if not ret:
-                break
+    count = 0
+    total_images = 20  # number of images to capture
 
-            frame = cv2.flip(frame, 1)
-            rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-            small_rgb = cv2.resize(rgb, (320, 240))
-            result = hands.process(small_rgb)
+    print(f"Show your gesture '{gesture_name}'... Press 'q' to quit early.")
 
-            frame_count += 1
-            if frame_count % 2 == 0:
-                features = extract_features(result).reshape(1, -1).astype(np.float32)
-                interpreter.set_tensor(input_details[0]['index'], features)
-                interpreter.invoke()
-                pred = interpreter.get_tensor(output_details[0]['index'])
-                idx = int(np.argmax(pred))
-                last_label = inv_label_map[idx]
+    while count < total_images:
+        ret, frame = cap.read()
+        if not ret:
+            print("Failed to grab frame.")
+            break
 
-            cv2.putText(frame, last_label, (50, 50),
-                        cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 0), 2)
+        # ✅ Flip horizontally
+        frame = cv2.flip(frame, 1)
 
-            cv2.imshow("Gesture Prediction", frame)
+        # ✅ Convert BGR → RGB
+        rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
 
-            if cv2.waitKey(1) == 27:
-                break
+        # Show the flipped frame (not the RGB, since cv2.imshow expects BGR)
+        cv2.imshow("Gesture Capture", frame)
+
+        # Save the RGB image
+        img_name = os.path.join(save_dir, f"{gesture_name}_{count+1}.jpg")
+        cv2.imwrite(img_name, rgb)
+        print(f"Saved: {img_name}")
+
+        count += 1
+
+        # Capture quickly (200ms per frame)
+        if cv2.waitKey(200) & 0xFF == ord('q'):
+            break
 
     cap.release()
     cv2.destroyAllWindows()
+    print(f"Captured {count} images for gesture '{gesture_name}'.")
 
 if __name__ == "__main__":
-    predict_real_time()
+    capture_gesture_images()
