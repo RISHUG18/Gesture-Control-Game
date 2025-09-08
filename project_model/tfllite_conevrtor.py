@@ -5,7 +5,7 @@ model = tf.keras.models.load_model("gesture_model.h5")
 
 # Convert to TFLite
 converter = tf.lite.TFLiteConverter.from_keras_model(model)
-converter.optimizations = [tf.lite.Optimize.DEFAULT]
+# converter.optimizations = [tf.lite.Optimize.DEFAULT]
 tflite_model = converter.convert()
 
 # Save as .tflite
