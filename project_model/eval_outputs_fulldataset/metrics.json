@@ -1,0 +1,23 @@
+{
+  "samples": 2212,
+  "features": 126,
+  "classes": [
+    "Acc+Left",
+    "Acc+Right",
+    "Accelerate",
+    "Left",
+    "Right",
+    "Stop",
+    "Stop+Left",
+    "Stop+Right"
+  ],
+  "num_classes": 8,
+  "accuracy": 0.9886980108499096,
+  "f1_macro": 0.9903645002555233,
+  "f1_micro": 0.9886980108499096,
+  "mean_batch_loss": 0.04798770108027384,
+  "loss_curve_png": "eval_outputs_fulldataset/loss_curve.png",
+  "confusion_matrix_png": "eval_outputs_fulldataset/confusion_matrix.png",
+  "classification_report_txt": "eval_outputs_fulldataset/classification_report.txt",
+  "classification_report_json": "eval_outputs_fulldataset/classification_report.json"
+}

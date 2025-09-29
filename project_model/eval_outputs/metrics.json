@@ -1,0 +1,23 @@
+{
+  "samples": 664,
+  "features": 126,
+  "classes": [
+    "Acc+Left",
+    "Acc+Right",
+    "Accelerate",
+    "Left",
+    "Right",
+    "Stop",
+    "Stop+Left",
+    "Stop+Right"
+  ],
+  "num_classes": 8,
+  "accuracy": 0.9849397590361446,
+  "f1_macro": 0.9880586809150564,
+  "f1_micro": 0.9849397590361446,
+  "mean_batch_loss": 0.056265791257222496,
+  "loss_curve_png": "/home/rishabh/Desktop/sem3/esw/gesture_control/project_model/eval_outputs/loss_curve.png",
+  "confusion_matrix_png": "/home/rishabh/Desktop/sem3/esw/gesture_control/project_model/eval_outputs/confusion_matrix.png",
+  "classification_report_txt": "/home/rishabh/Desktop/sem3/esw/gesture_control/project_model/eval_outputs/classification_report.txt",
+  "classification_report_json": "/home/rishabh/Desktop/sem3/esw/gesture_control/project_model/eval_outputs/classification_report.json"
+}

@@ -1,0 +1,14 @@
+              precision    recall  f1-score   support
+
+    Acc+Left       1.00      0.98      0.99       298
+   Acc+Right       1.00      1.00      1.00       210
+  Accelerate       0.99      1.00      1.00       173
+        Left       0.98      0.96      0.97       306
+       Right       0.96      1.00      0.98       425
+        Stop       0.99      1.00      1.00       194
+   Stop+Left       1.00      0.99      0.99       282
+  Stop+Right       1.00      0.99      1.00       324
+
+    accuracy                           0.99      2212
+   macro avg       0.99      0.99      0.99      2212
+weighted avg       0.99      0.99      0.99      2212
