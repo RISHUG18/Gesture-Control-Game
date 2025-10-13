@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="VcsDirectoryMappings">
+    <mapping directory="$PROJECT_DIR$/gesture_control" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/working_mediapipe/gesture_control" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/working_mediapipe/gesture_control/Mediapipe - Copy/gesture_control" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/working_mediapipe/gesture_control/Working_app/Working_app_on_qidk/gesture_control" vcs="Git" />
+  </component>
+</project>

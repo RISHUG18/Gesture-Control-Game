@@ -7,7 +7,7 @@ from tensorflow.keras.models import load_model
 mp_hands = mp.solutions.hands
 
 FRAME_SKIP = 2
-CONF_THRESHOLD = 0.9  # set the constant
+CONF_THRESHOLD = 0.5  # set the constant
 
 def extract_hand_landmarks(results):
     """
