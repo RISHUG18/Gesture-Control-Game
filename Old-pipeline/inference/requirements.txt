@@ -1,0 +1,56 @@
+# Pinned Python dependencies for the inference/benchmark pipeline
+#
+# This file lists the packages detected from the source files and provides optional
+# guidance for running on GPU (NVIDIA CUDA) and on various NPUs/accelerators (Edge
+# TPU / Coral, Jetson, etc.). Many accelerator runtimes require platform-specific
+# system drivers or wheels. Do not expect `pip install` alone to enable GPU/NPU.
+#
+# Core (high-level):
+# - `tensorflow` here refers to the standard pip package which supports CPU and,
+#   on Linux x86_64, GPU provided the correct NVIDIA drivers + CUDA + cuDNN are
+#   installed that match the TensorFlow build.
+# - If you plan to run only TFLite on an edge device, prefer `tflite-runtime` with
+#   the wheel matching your platform/arch instead of the full `tensorflow` package.
+
+tensorflow==2.12.0
+# tflite-runtime is useful for small/edge devices. Replace the line below with the
+# platform-specific wheel if you are deploying to an embedded device.
+tflite-runtime==2.12.0
+
+# Core data + audio/vision libraries used by the project
+numpy==1.24.3
+pandas==1.5.3
+matplotlib==3.7.1
+seaborn==0.12.2
+opencv-python==4.7.0.72
+mediapipe==0.10.0
+h5py==3.8.0
+
+# Optional / accelerator-specific helper packages
+# - Edge TPU (Google Coral): install PyCoral (pip) + the Edge TPU runtime (system package or wheel).
+#   See: https://coral.ai/software/#pycoral
+pycoral==2.0.0
+
+# Notes on GPU (NVIDIA) support
+# - The `tensorflow` pip package can use NVIDIA GPUs when the system has a matching
+#   CUDA and cuDNN installation. For TensorFlow 2.12 the tested toolchain is typically:
+#     * CUDA 11.8
+#     * cuDNN 8.6
+#   Confirm the exact CUDA/cuDNN versions in the TensorFlow release notes for 2.12.
+# - You do NOT install CUDA/cuDNN via pip. Follow NVIDIA + TensorFlow docs to install the
+#   system drivers and libraries. After that, the same `tensorflow==2.12.0` wheel will
+#   expose GPU support to your Python environment.
+
+# Notes on other NPUs / accelerators
+# - Intel/Movidius (OpenVINO): use OpenVINO runtime and the bridged TFLite/TF conversions.
+#   OpenVINO isn't a pure pip install for all features; follow Intel docs.
+# - Huawei Ascend NPU: requires vendor SDKs and often a different framework (MindSpore or
+#   vendor TensorFlow plugin). Not available via simple pip install.
+# - Android NNAPI, Qualcomm Hexagon DSPs, and other vendor NPUs require platform-specific
+#   toolchains or delegates and are outside the scope of a single pip requirements file.
+
+# Helpful development/runtime pins (optional)
+protobuf==4.23.4
+absl-py==1.4.0
+
+# END

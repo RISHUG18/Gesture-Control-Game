@@ -1,0 +1,198 @@
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                    INFERENCE BENCHMARK TOOL - WORKFLOW                      │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+                                START
+                                  │
+                                  ▼
+                    ┌─────────────────────────┐
+                    │   Parse CLI Arguments   │
+                    │  --device, --model, etc │
+                    └─────────────────────────┘
+                                  │
+                                  ▼
+                    ┌─────────────────────────┐
+                    │   Detect Devices        │
+                    │  ✓ CPU (always)         │
+                    │  ✓ GPU (NVIDIA)         │
+                    │  ✓ NPU (Edge TPU)       │
+                    └─────────────────────────┘
+                                  │
+                                  ▼
+                    ┌─────────────────────────┐
+                    │  Load Model & Dataset   │
+                    │  • .h5 or .tflite       │
+                    │  • label_map.npy        │
+                    │  • gestures.csv         │
+                    └─────────────────────────┘
+                                  │
+                                  ▼
+            ┌───────────────────────────────────────────┐
+            │         FOR EACH DEVICE TO TEST           │
+            └───────────────────────────────────────────┘
+                                  │
+                                  ▼
+                    ┌─────────────────────────┐
+                    │  Configure Device       │
+                    │  • CPU: Force CPU only  │
+                    │  • GPU: Memory growth   │
+                    │  • NPU: Load delegates  │
+                    └─────────────────────────┘
+                                  │
+                                  ▼
+                    ┌─────────────────────────┐
+                    │   Collect Hardware Info │
+                    │  • CPU model            │
+                    │  • GPU model (nvidia)   │
+                    │  • NPU type             │
+                    │  • RAM, Platform        │
+                    └─────────────────────────┘
+                                  │
+                                  ▼
+                    ┌─────────────────────────┐
+                    │  Warmup Runs (10x)      │
+                    │  Exclude loading time   │
+                    └─────────────────────────┘
+                                  │
+                                  ▼
+        ┌────────────────────────────────────────────────┐
+        │         BENCHMARK LOOP (All Samples)           │
+        │  FOR sample in dataset:                        │
+        │    1. Extract features                         │
+        │    2. Start timer (perf_counter)               │
+        │    3. Run inference                            │
+        │    4. Stop timer                               │
+        │    5. Record: time, prediction, accuracy       │
+        │    6. Store per-gesture data                   │
+        └────────────────────────────────────────────────┘
+                                  │
+                                  ▼
+                    ┌─────────────────────────┐
+                    │  Calculate Statistics   │
+                    │  • Mean, Median, Std    │
+                    │  • Min, Max             │
+                    │  • P95, P99             │
+                    │  • FPS calculation      │
+                    │  • Per-gesture stats    │
+                    └─────────────────────────┘
+                                  │
+                                  ▼
+        ┌────────────────────────────────────────────────┐
+        │           GENERATE OUTPUTS                     │
+        ├────────────────────────────────────────────────┤
+        │  1. Markdown Report                            │
+        │     ✓ System info + Hardware config            │
+        │     ✓ Overall statistics table                 │
+        │     ✓ Per-gesture statistics table             │
+        │     ✓ Summary and recommendations              │
+        │                                                 │
+        │  2. Visualizations (PNG)                       │
+        │     ✓ Distribution plots (4 subplots)          │
+        │     ✓ Per-gesture analysis (2 plots)           │
+        │     ✓ Heatmap                                  │
+        │     ✓ Statistics comparison                    │
+        │                                                 │
+        │  3. Data Files                                 │
+        │     ✓ JSON (complete results)                  │
+        │     ✓ CSV (per-sample data)                    │
+        └────────────────────────────────────────────────┘
+                                  │
+                                  ▼
+                    ┌─────────────────────────┐
+                    │  Print Device Summary   │
+                    │  • Mean inference time  │
+                    │  • FPS, Accuracy        │
+                    │  • Quick stats          │
+                    └─────────────────────────┘
+                                  │
+                                  ▼
+            ┌───────────────────────────────────────────┐
+            │          END OF DEVICE LOOP               │
+            └───────────────────────────────────────────┘
+                                  │
+                                  ▼
+                    ┌─────────────────────────┐
+                    │  IF Multiple Devices?   │
+                    └─────────────────────────┘
+                          │              │
+                        YES             NO
+                          │              │
+                          ▼              │
+        ┌──────────────────────────┐    │
+        │ Generate Comparison      │    │
+        │ • Comparison report      │    │
+        │ • Comparison plots       │    │
+        │ • Speedup analysis       │    │
+        └──────────────────────────┘    │
+                          │              │
+                          ▼              ▼
+        ┌────────────────────────────────────────────────┐
+        │         FINAL SUMMARY TABLE                    │
+        ├────────────────────────────────────────────────┤
+        │  📊 HARDWARE CONFIGURATION                     │
+        │    • CPU Model: Intel i7-10750H @ 2.60GHz     │
+        │    • GPU Model: NVIDIA GTX 1650 Ti            │
+        │    • RAM: 16.0 GB                              │
+        │    • Platform, TensorFlow, Python versions     │
+        │                                                 │
+        │  ⚡ PERFORMANCE SUMMARY                        │
+        │  ┌─────────┬────────────┬──────┬──────────┐  │
+        │  │ Device  │ Model      │ Mean │ FPS      │  │
+        │  ├─────────┼────────────┼──────┼──────────┤  │
+        │  │ GPU     │ GTX 1650   │ 0.21 │ 4662.00  │  │
+        │  │ CPU     │ i7-10750H  │ 0.85 │ 1173.19  │  │
+        │  └─────────┴────────────┴──────┴──────────┘  │
+        │                                                 │
+        │  🚀 SPEEDUP ANALYSIS                           │
+        │    • GPU: 3.97x faster than CPU                │
+        │                                                 │
+        │  💡 RECOMMENDATION                             │
+        │    Best Device: GPU (0.21 ms, 4662 FPS)        │
+        └────────────────────────────────────────────────┘
+                                  │
+                                  ▼
+                    ┌─────────────────────────┐
+                    │    Print File Paths     │
+                    │  All generated outputs  │
+                    └─────────────────────────┘
+                                  │
+                                  ▼
+                                 END
+
+
+═══════════════════════════════════════════════════════════════════════════════
+
+OUTPUT DIRECTORY STRUCTURE:
+───────────────────────────────────────────────────────────────────────────────
+
+benchmark_results/
+├── inference_benchmark_report_cpu_20251112_143052.md
+├── inference_benchmark_report_gpu_20251112_143052.md
+├── device_comparison_20251112_143052.md
+├── benchmark_results_cpu_20251112_143052.json
+├── benchmark_results_gpu_20251112_143052.json
+├── detailed_results_cpu_20251112_143052.csv
+├── detailed_results_gpu_20251112_143052.csv
+├── inference_time_distribution.png
+├── per_gesture_inference_times.png
+├── inference_time_heatmap.png
+├── statistics_comparison.png
+└── device_comparison.png
+
+═══════════════════════════════════════════════════════════════════════════════
+
+KEY FEATURES IN WORKFLOW:
+───────────────────────────────────────────────────────────────────────────────
+
+✓ Automatic device detection and configuration
+✓ Hardware information extraction (CPU/GPU/NPU models)
+✓ High-precision timing with perf_counter
+✓ Warmup phase to exclude loading overhead
+✓ Per-sample and per-gesture tracking
+✓ Comprehensive statistical analysis
+✓ Multiple output formats (MD, JSON, CSV, PNG)
+✓ Device comparison and speedup calculation
+✓ Final summary table with hardware specs
+✓ Intelligent recommendations based on results
+
+═══════════════════════════════════════════════════════════════════════════════

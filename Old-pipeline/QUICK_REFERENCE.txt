@@ -1,0 +1,142 @@
+╔══════════════════════════════════════════════════════════════════════════════╗
+║              GESTURE RECOGNITION - INFERENCE BENCHMARK TOOL                  ║
+║                        Quick Reference Card                                  ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+📋 BASIC USAGE
+────────────────────────────────────────────────────────────────────────────────
+  CPU only (default):
+  $ python benchmark_inference.py
+  
+  Specific device:
+  $ python benchmark_inference.py --device gpu
+  $ python benchmark_inference.py --device npu
+  
+  Compare all available:
+  $ python benchmark_inference.py --device all
+
+📊 COMMAND LINE OPTIONS
+────────────────────────────────────────────────────────────────────────────────
+  --model PATH          Model file (.h5 or .tflite) [default: your_model.tflite]
+  --device DEVICE       cpu|gpu|npu|all [default: cpu]
+  --label-map PATH      Label map file [default: label_map.npy]
+  --dataset PATH        Dataset CSV [default: gestures.csv]
+  --output-dir DIR      Output directory [default: benchmark_results]
+  --help                Show help message
+
+🎯 OUTPUT FILES
+────────────────────────────────────────────────────────────────────────────────
+  Markdown Reports:
+  ✓ inference_benchmark_report_[device]_[timestamp].md  - Full report
+  ✓ device_comparison_[timestamp].md                    - Multi-device comparison
+  
+  Visualizations:
+  ✓ inference_time_distribution.png     - Histogram, box, CDF plots
+  ✓ per_gesture_inference_times.png     - Per-gesture analysis
+  ✓ inference_time_heatmap.png          - Sample variation heatmap
+  ✓ statistics_comparison.png           - Metric comparisons
+  ✓ device_comparison.png               - Device performance comparison
+  
+  Data Files:
+  ✓ benchmark_results_[device]_[timestamp].json  - Complete JSON results
+  ✓ detailed_results_[device]_[timestamp].csv    - Per-sample CSV data
+
+📈 KEY METRICS EXPLAINED
+────────────────────────────────────────────────────────────────────────────────
+  Mean        - Average inference time across all samples
+  Median      - Middle value when times are sorted
+  Std         - Standard deviation (consistency measure)
+  Min/Max     - Fastest and slowest inference times
+  P95/P99     - 95th/99th percentile (worst case scenarios)
+  FPS         - Frames Per Second (1000 / mean_time)
+  Accuracy    - Percentage of correct predictions
+
+🔧 DEVICE SUPPORT
+────────────────────────────────────────────────────────────────────────────────
+  CPU  ✓  Always available, good baseline
+  GPU  ✓  NVIDIA CUDA GPUs (typically 2-10x faster)
+  NPU  ✓  Edge TPU, NNAPI, Neural Compute Stick
+
+💡 TIPS & BEST PRACTICES
+────────────────────────────────────────────────────────────────────────────────
+  1. Close other applications for accurate timing
+  2. Use --device all to find the best performer
+  3. Check GPU memory if you get OOM errors
+  4. Warmup runs (10) exclude model loading time
+  5. Results are reproducible with same configuration
+
+📦 DEPENDENCIES
+────────────────────────────────────────────────────────────────────────────────
+  Required:
+  - tensorflow
+  - numpy
+  - pandas
+  - matplotlib
+  - seaborn
+  
+  Optional:
+  - tflite-runtime (for NPU support)
+
+🚀 EXAMPLE WORKFLOWS
+────────────────────────────────────────────────────────────────────────────────
+  Basic CPU benchmark:
+  $ python benchmark_inference.py
+  
+  Find best device:
+  $ python benchmark_inference.py --device all
+  
+  Test TFLite model on GPU:
+  $ python benchmark_inference.py --model model.tflite --device gpu
+  
+  Custom output location:
+  $ python benchmark_inference.py --device all --output-dir results/$(date +%Y%m%d)
+
+📊 FINAL SUMMARY TABLE FORMAT
+────────────────────────────────────────────────────────────────────────────────
+  The tool generates a comprehensive table showing:
+  
+  HARDWARE CONFIGURATION:
+  - CPU Model and specs
+  - GPU Model (if available)
+  - NPU Model (if available)
+  - RAM, Platform, TensorFlow version
+  
+  PERFORMANCE SUMMARY:
+  - Device, Model/Type, Mean, Median, P95, FPS, Accuracy
+  - Sorted by performance (fastest first)
+  
+  SPEEDUP ANALYSIS:
+  - Relative performance vs CPU baseline
+  
+  RECOMMENDATION:
+  - Best device for your use case
+
+🔍 TROUBLESHOOTING
+────────────────────────────────────────────────────────────────────────────────
+  GPU not detected:
+  $ nvidia-smi
+  $ python -c "import tensorflow as tf; print(tf.config.list_physical_devices('GPU'))"
+  
+  Install missing dependencies:
+  $ pip install tensorflow numpy pandas matplotlib seaborn
+  
+  NPU not working:
+  $ pip install tflite-runtime
+  # Check device-specific drivers (e.g., libedgetpu.so for Coral)
+
+📝 OUTPUT EXAMPLE
+────────────────────────────────────────────────────────────────────────────────
+  Device     | Model/Type                | Mean (ms)  | FPS      | Accuracy
+  ────────────────────────────────────────────────────────────────────────────
+  GPU        | NVIDIA GeForce GTX 1650   |   0.2145   | 4662.00  | 98.56%
+  CPU        | Intel i7-10750H @ 2.60GHz |   0.8523   | 1173.19  | 98.56%
+  
+  🚀 GPU: 3.97x faster than CPU
+  💡 RECOMMENDATION: GPU provides excellent performance
+
+═══════════════════════════════════════════════════════════════════════════════
+
+For detailed documentation, see BENCHMARK_README.md
+For example outputs, see EXAMPLE_OUTPUT.md
+
+═══════════════════════════════════════════════════════════════════════════════

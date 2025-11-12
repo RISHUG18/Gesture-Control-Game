@@ -75,7 +75,7 @@ import numpy as np
 import tensorflow as tf
 
 # Load TFLite model and allocate tensors
-interpreter = tf.lite.Interpreter(model_path="new_quantized_model.tflite")
+interpreter = tf.lite.Interpreter(model_path="your_model.tflite")
 interpreter.allocate_tensors()
 input_details = interpreter.get_input_details()
 output_details = interpreter.get_output_details()
